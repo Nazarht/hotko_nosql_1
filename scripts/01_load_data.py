@@ -3,17 +3,26 @@ import ast
 import pandas as pd
 from pymongo import MongoClient
 from tqdm import tqdm
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
+import certifi
 
 load_dotenv()
 
 MONGO_URI = os.environ["MONGO_URI"]
 DB_NAME = "spotify"
 CSV_PATH = "dataset.csv"     # шлях до завантаженого файлу з Kaggle
-BATCH_SIZE = 1000
+BATCH_SIZE = 5000
 
-client = MongoClient(MONGO_URI)
+client = MongoClient(MONGO_URI, tlsCAFile=certifi.where())
 db = client[DB_NAME]
+
+# Перевіряємо чи підключення успішне
+try:
+    info = client.server_info()
+    print(f"Підключення до MongoDB успішне: {info.get('ok', False)}")
+except Exception as e:
+    print(f"Помилка підключення до MongoDB: {e}")
+    exit(1)
 
 # Видаляємо колекцію якщо існує — для ідемпотентного повторного запуску
 db["tracks_raw"].drop()

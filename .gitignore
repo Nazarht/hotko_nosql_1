@@ -1,4 +1,9 @@
+#Internal files
 .env
 __pycache__/
 /venv
 .DS_Store
+node_modules/
+
+# Any files
+*.csv
